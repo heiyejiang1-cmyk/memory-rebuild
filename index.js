@@ -553,9 +553,13 @@ function buildUI() {
                     <input type="password" id="mr_sub_key" placeholder="副 API 的 key">
                 </label>
                 <label class="mr-row">Model
-                    <input type="text" id="mr_sub_model" placeholder="glm-5.3-flash">
+                    <input type="text" id="mr_sub_model" list="mr_model_list" placeholder="glm-5.3-flash">
                 </label>
-                <button id="mr_sub_test" class="menu_button" style="margin-top:6px;">测试副 API</button>
+                <datalist id="mr_model_list"></datalist>
+                <div class="mr-actions">
+                    <button id="mr_sub_models" class="menu_button">拉取模型列表</button>
+                    <button id="mr_sub_test" class="menu_button">测试副 API</button>
+                </div>
             </div>
 
             <hr class="mr-sep">
@@ -625,6 +629,49 @@ function buildUI() {
         settings.subModel = $subModel.value.trim();
         saveSettings();
     });
+    document.getElementById('mr_sub_models').addEventListener('click', async () => {
+        const base = (document.getElementById('mr_sub_url').value || '').trim().replace(/\/+$/, '');
+        const key = (document.getElementById('mr_sub_key').value || '').trim();
+
+        if (!base || !key) {
+            setStatus('先填 Base URL 和 API Key', 'err');
+            return;
+        }
+
+        setStatus('正在拉取模型列表…');
+        try {
+            const res = await fetch(`${base}/models`, {
+                headers: { Authorization: `Bearer ${key}` },
+            });
+            if (!res.ok) {
+                const t = await res.text().catch(() => '');
+                throw new Error(`${res.status} ${t.slice(0, 120)}`);
+            }
+            const data = await res.json();
+            const raw = data?.data ?? data?.models ?? [];
+            const ids = raw
+                .map(m => (typeof m === 'string' ? m : (m.id || m.model || m.name)))
+                .filter(Boolean);
+
+            if (!ids.length) throw new Error('返回里没有模型字段');
+
+            const dl = document.getElementById('mr_model_list');
+            dl.innerHTML = ids.map(id => `<option value="${id}"></option>`).join('');
+
+            const current = (document.getElementById('mr_sub_model').value || '').trim();
+            if (!current) {
+                const prefer = ids.find(i => /flash/i.test(i)) || ids[0];
+                document.getElementById('mr_sub_model').value = prefer;
+                getSettings().subModel = prefer;
+                saveSettings();
+            }
+
+            setStatus(`拉到 ${ids.length} 个模型，点 Model 输入框可下拉选`, 'ok');
+        } catch (e) {
+            setStatus(`拉取失败：${e.message}。可手动填模型名`, 'err');
+        }
+    });
+
     document.getElementById('mr_sub_test').addEventListener('click', async () => {
         const s = getSettings();
         // 直接从输入框读，防止事件未触发导致读到空值
