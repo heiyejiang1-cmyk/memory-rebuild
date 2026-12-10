@@ -1,0 +1,73 @@
+.mr-settings .mr-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+    font-size: 0.9em;
+}
+
+.mr-settings .mr-row input[type="number"] {
+    width: 64px;
+    margin-left: auto;
+}
+
+.mr-settings .mr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 4px;
+}
+
+.mr-settings .mr-actions .menu_button {
+    flex: 1 1 auto;
+    min-width: 70px;
+}
+
+#mr_progress {
+    height: 6px;
+    background: rgba(128, 128, 128, 0.25);
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 6px 0;
+}
+
+#mr_bar {
+    height: 100%;
+    width: 0;
+    background: #7aa2f7;
+    transition: width 0.25s ease;
+}
+
+.mr-status {
+    font-size: 0.82em;
+    opacity: 0.85;
+    min-height: 1.2em;
+    word-break: break-all;
+}
+
+#mr_archive {
+    width: 100%;
+    min-height: 160px;
+    max-height: 320px;
+    font-size: 0.8em;
+    line-height: 1.5;
+    resize: vertical;
+    white-space: pre-wrap;
+}
+
+.mr-sep {
+    border: none;
+    border-top: 1px solid rgba(128, 128, 128, 0.25);
+    margin: 10px 0 6px;
+}
+
+.mr-settings .mr-row input[type="text"],
+.mr-settings .mr-row input[type="password"] {
+    width: 58%;
+    margin-left: auto;
+    font-size: 0.85em;
+}
+
+#mr_sub_box {
+    transition: opacity 0.2s ease;
+}

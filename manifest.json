@@ -1,0 +1,11 @@
+{
+    "display_name": "记忆重建 Memory Rebuild",
+    "loading_order": 100,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "YG",
+    "version": "1.0.0",
+    "homePage": ""
+}
