@@ -83,6 +83,13 @@ function extractBody(mes) {
     text = text.replace(/<[^>]+>/g, ' ');
     text = text.replace(/[ \t]{2,}/g, ' ');
     text = text.replace(/\n{3,}/g, '\n\n');
+    if (!text) {
+        const reasoning = msg?.reasoning_content;
+        if (typeof reasoning === 'string' && reasoning.trim()) {
+            return reasoning.trim();
+        }
+    }
+
     return text.trim();
 }
 
@@ -159,14 +166,14 @@ async function callSubAPI(prompt, maxLen, settings) {
     const payload = {
         model: settings.subModel,
         messages: [{ role: 'user', content: prompt }],
-        max_tokens: maxLen || 600,
+        max_tokens: Math.max(1500, (maxLen || 600) * 2),
         temperature: 0.3,
         stream: false,
     };
 
-    // 智谱：显式关闭思考模式，省时间也省 token
+    // 智谱：压低思考强度，省时间也省 token（thinking 字段会被拒，必须用 reasoning_effort）
     if (/bigmodel\.cn/i.test(base)) {
-        payload.thinking = { type: 'disabled' };
+        payload.reasoning_effort = 'low';
     }
 
     let res;
