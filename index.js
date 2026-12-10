@@ -613,20 +613,27 @@ function buildUI() {
         $subBox.style.opacity = $subEnabled.checked ? '1' : '0.45';
         saveSettings();
     });
-    $subUrl.addEventListener('change', () => {
+    $subUrl.addEventListener('input', () => {
         settings.subBaseUrl = $subUrl.value.trim();
         saveSettings();
     });
-    $subKey.addEventListener('change', () => {
+    $subKey.addEventListener('input', () => {
         settings.subApiKey = $subKey.value.trim();
         saveSettings();
     });
-    $subModel.addEventListener('change', () => {
+    $subModel.addEventListener('input', () => {
         settings.subModel = $subModel.value.trim();
         saveSettings();
     });
     document.getElementById('mr_sub_test').addEventListener('click', async () => {
         const s = getSettings();
+        // 直接从输入框读，防止事件未触发导致读到空值
+        s.subBaseUrl = (document.getElementById('mr_sub_url').value || '').trim();
+        s.subApiKey = (document.getElementById('mr_sub_key').value || '').trim();
+        s.subModel = (document.getElementById('mr_sub_model').value || '').trim();
+        s.subEnabled = !!document.getElementById('mr_sub_enabled').checked;
+        saveSettings();
+
         if (!s.subBaseUrl || !s.subApiKey || !s.subModel) {
             setStatus('先把 Base URL、Key、Model 填全', 'err');
             return;
@@ -645,16 +652,16 @@ function buildUI() {
         saveSettings();
         applyPrompt();
     });
-    $chunk.addEventListener('change', () => {
+    $chunk.addEventListener('input', () => {
         settings.chunkSize = Math.max(4, Number($chunk.value) || 12);
         saveSettings();
     });
-    $depth.addEventListener('change', () => {
+    $depth.addEventListener('input', () => {
         settings.depth = Math.max(0, Number($depth.value) || 0);
         saveSettings();
         applyPrompt();
     });
-    $threshold.addEventListener('change', () => {
+    $threshold.addEventListener('input', () => {
         settings.mergeThreshold = Math.max(6, Number($threshold.value) || 20);
         saveSettings();
     });
@@ -662,7 +669,7 @@ function buildUI() {
         settings.autoUpdate = $auto.checked;
         saveSettings();
     });
-    $interval.addEventListener('change', () => {
+    $interval.addEventListener('input', () => {
         settings.autoInterval = Math.max(5, Number($interval.value) || 20);
         saveSettings();
     });
