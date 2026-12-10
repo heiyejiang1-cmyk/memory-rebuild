@@ -71,3 +71,31 @@
 #mr_sub_box {
     transition: opacity 0.2s ease;
 }
+
+/* 输入框文字加深，避免在浅色主题下发灰看不清 */
+.mr-settings input[type="text"],
+.mr-settings input[type="password"],
+.mr-settings input[type="number"] {
+    color: #000 !important;
+    background-color: #fff !important;
+    border: 1px solid rgba(0, 0, 0, 0.25) !important;
+}
+
+.mr-settings input[type="text"]::placeholder,
+.mr-settings input[type="password"]::placeholder {
+    color: #888 !important;
+    opacity: 1;
+}
+
+.mr-settings input[type="text"]:focus,
+.mr-settings input[type="password"]:focus,
+.mr-settings input[type="number"]:focus {
+    border-color: #4a7dd6 !important;
+    outline: none;
+}
+
+#mr_archive {
+    color: #000 !important;
+    background-color: #fff !important;
+    border: 1px solid rgba(0, 0, 0, 0.25) !important;
+}
