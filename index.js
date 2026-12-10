@@ -25,6 +25,15 @@ const DEFAULT_SETTINGS = {
     subModel: '',
 };
 
+/* 清洗密钥与地址：剔除中文、全角符号、换行等非 ASCII 字符 */
+function sanitizeAscii(raw) {
+    return String(raw || '').replace(/[^\x21-\x7E]/g, '');
+}
+
+function sanitizeUrl(raw) {
+    return String(raw || '').replace(/[^\x21-\x7E]/g, '').replace(/\/+$/, '');
+}
+
 let isRunning = false;
 let abortRequested = false;
 
@@ -143,7 +152,8 @@ async function callLLM(prompt, maxLen) {
 
 /* 直接请求副 API（OpenAI 兼容格式） */
 async function callSubAPI(prompt, maxLen, settings) {
-    const base = String(settings.subBaseUrl).replace(/\/+$/, '');
+    const base = sanitizeUrl(settings.subBaseUrl);
+    const apiKey = sanitizeAscii(settings.subApiKey);
     const url = `${base}/chat/completions`;
 
     const payload = {
@@ -165,7 +175,7 @@ async function callSubAPI(prompt, maxLen, settings) {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                Authorization: `Bearer ${settings.subApiKey}`,
+                Authorization: `Bearer ${apiKey}`,
             },
             body: JSON.stringify(payload),
         });
@@ -618,20 +628,21 @@ function buildUI() {
         saveSettings();
     });
     $subUrl.addEventListener('input', () => {
-        settings.subBaseUrl = $subUrl.value.trim();
+        settings.subBaseUrl = sanitizeUrl($subUrl.value);
         saveSettings();
     });
     $subKey.addEventListener('input', () => {
-        settings.subApiKey = $subKey.value.trim();
+        settings.subApiKey = sanitizeAscii($subKey.value);
+        if ($subKey.value !== settings.subApiKey) $subKey.value = settings.subApiKey;
         saveSettings();
     });
     $subModel.addEventListener('input', () => {
-        settings.subModel = $subModel.value.trim();
+        settings.subModel = sanitizeAscii($subModel.value);
         saveSettings();
     });
     document.getElementById('mr_sub_models').addEventListener('click', async () => {
-        const base = (document.getElementById('mr_sub_url').value || '').trim().replace(/\/+$/, '');
-        const key = (document.getElementById('mr_sub_key').value || '').trim();
+        const base = sanitizeUrl(document.getElementById('mr_sub_url').value);
+        const key = sanitizeAscii(document.getElementById('mr_sub_key').value);
 
         if (!base || !key) {
             setStatus('先填 Base URL 和 API Key', 'err');
@@ -675,9 +686,9 @@ function buildUI() {
     document.getElementById('mr_sub_test').addEventListener('click', async () => {
         const s = getSettings();
         // 直接从输入框读，防止事件未触发导致读到空值
-        s.subBaseUrl = (document.getElementById('mr_sub_url').value || '').trim();
-        s.subApiKey = (document.getElementById('mr_sub_key').value || '').trim();
-        s.subModel = (document.getElementById('mr_sub_model').value || '').trim();
+        s.subBaseUrl = sanitizeUrl(document.getElementById('mr_sub_url').value);
+        s.subApiKey = sanitizeAscii(document.getElementById('mr_sub_key').value);
+        s.subModel = sanitizeAscii(document.getElementById('mr_sub_model').value);
         s.subEnabled = !!document.getElementById('mr_sub_enabled').checked;
         saveSettings();
 
